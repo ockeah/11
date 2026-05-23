@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>好玩'集'了</title>
+<style>
+  /* ===== CSS变量 & 全局样式 ===== */
+  :root {
+    --green:  #8CC84B;
+    --green-light: #C8E6A0;
+    --yellow: #F5D76E;
+    --pink:   #F9A8C0;
+    --pink-light: #FDE8F0;
+    --blue:   #8FC7E8;
+    --blue-light: #D6EEF8;
+    --white:  #FFFFFF;
+    --bg:     #FAFDF5;
+    --text:   #3D3D3D;
+    --text2:  #888888;
+    --radius: 18px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== 页面切换 ===== */
+  .page { display: none; min-height: 100vh; padding-bottom: 80px; position: relative; }
+  .page.active { display: block; }
+
+  /* ===== 顶部导航 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--white);
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .topbar .back-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--text);
+  }
+  .topbar .title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .topbar .placeholder { width: 36px; }
+
+  /* ===== 底部导航 ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--white);
+    border-top: 1px solid #f0f0f0;
+    display: flex; z-index: 200;
+    padding: 8px 0 12px;
+  }
+  .bottom-nav .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; padding: 4px 0;
+  }
+  .bottom-nav .nav-item .icon { font-size: 22px; }
+  .bottom-nav .nav-item .label { font-size: 11px; color: var(--text2); }
+  .bottom-nav .nav-item.active .label { color: var(--green); font-weight: 600; }
+  .bottom-nav .nav-item.active .icon { filter: none; }
+
+  /* ===== 卡片 ===== */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin: 12px 16px;
+  }
+
+  /* ===== 按钮 ===== */
+  .btn {
+    display: inline-block; border: none; cursor: pointer;
+    border-radius: 50px; padding: 12px 28px;
+    font-size: 15px; font-weight: 600;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(140,200,75,.35); }
+  .btn-yellow  { background: var(--yellow); color: var(--text); box-shadow: 0 4px 14px rgba(245,215,110,.4); }
+  .btn-pink    { background: var(--pink); color: #fff; box-shadow: 0 4px 14px rgba(249,168,192,.4); }
+  .btn-outline { background: transparent; border: 2px solid var(--green); color: var(--green); }
+  .btn-block   { display: block; width: 100%; text-align: center; }
+
+  /* ===== 输入框 ===== */
+  .input, .textarea, .select {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid #E8F0DE;
+    border-radius: 12px;
+    font-size: 14px; color: var(--text);
+    background: var(--bg);
+    outline: none; transition: border .2s;
+  }
+  .input:focus, .textarea:focus, .select:focus { border-color: var(--green); }
+  .textarea { resize: vertical; min-height: 80px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; }
+
+  /* ===== 标签/徽章 ===== */
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .badge-green { background: var(--green-light); color: #4a7c0d; }
+  .badge-yellow { background: #FFF3C4; color: #9a6700; }
+  .badge-pink { background: var(--pink-light); color: #a83060; }
+  .badge-blue { background: var(--blue-light); color: #1a6a9a; }
+
+  /* ===== 加载动画 ===== */
+  .loader-wrap {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+  }
+  .loader-flower {
+    width: 80px; height: 80px;
+    animation: spin 1.2s linear infinite;
+    font-size: 70px; line-height: 1;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { font-size: 15px; color: var(--text2); }
+
+  /* ===== SVG 花朵动画 ===== */
+  .sunflower-anim { animation: petalspin 3s linear infinite; transform-origin: center; }
+  @keyframes petalspin { to { transform: rotate(360deg); } }
+
+  /* ===== 首页 ===== */
+  #page-home {
+    background: linear-gradient(160deg, #FFFEF0 0%, #F0FAE8 50%, #FEF0F5 100%);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; padding: 40px 24px;
+    text-align: center;
+  }
+  #page-home .app-title {
+    font-size: 32px; font-weight: 900; color: var(--green);
+    letter-spacing: 2px; margin-top: 18px; margin-bottom: 6px;
+  }
+  #page-home .app-subtitle {
+    font-size: 14px; color: var(--text2); margin-bottom: 36px;
+    letter-spacing: 1px;
+  }
+  #page-home .hero-btns {
+    display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 280px;
+  }
+  #page-home .hero-btn {
+    padding: 18px 32px; font-size: 17px; font-weight: 700;
+    border-radius: 50px; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .2s;
+  }
+  #page-home .hero-btn:active { transform: scale(.97); }
+  #page-home .btn-stall { background: var(--yellow); color: var(--text); }
+  #page-home .btn-visitor { background: var(--green); color: #fff; }
+  .scroll-ticker {
+    position: absolute; bottom: 32px; left: 0; right: 0;
+    overflow: hidden; background: rgba(255,255,255,.7);
+    padding: 10px 0; border-radius: 12px; margin: 0 16px;
+  }
+  .scroll-ticker-inner {
+    display: flex; gap: 40px;
+    animation: tickerMove 20s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-item { font-size: 13px; color: var(--text2); }
+  .ticker-dot { color: var(--pink); font-weight: 700; }
+
+  /* ===== 摊主端 ===== */
+  #page-stall-home .hero-strip {
+    background: linear-gradient(135deg, var(--yellow) 0%, #ffe083 100%);
+    padding: 28px 20px 20px;
+    position: relative; overflow: hidden;
+  }
+  #page-stall-home .hero-strip h1 { font-size: 22px; font-weight: 900; color: var(--text); }
+  #page-stall-home .hero-strip p { font-size: 13px; color: #665200; margin-top: 4px; }
+  .deco-flower { position: absolute; right: 16px; top: 10px; font-size: 64px; opacity: .35; }
+
+  .stall-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px; }
+  .stall-action-btn {
+    background: var(--white); border-radius: var(--radius);
+    padding: 18px 14px; text-align: center;
+    box-shadow: var(--shadow); cursor: pointer; border: none;
+    transition: transform .15s;
+  }
+  .stall-action-btn:active { transform: scale(.96); }
+  .stall-action-btn .icon { font-size: 32px; margin-bottom: 8px; }
+  .stall-action-btn .label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .stall-action-btn .desc { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+  /* 市集推荐卡片 */
+  .market-card {
+    background: var(--white); border-radius: var(--radius);
+    margin: 0 16px 12px; overflow: hidden;
+    box-shadow: var(--shadow); cursor: pointer;
+    transition: transform .15s;
+  }
+  .market-card:active { transform: scale(.98); }
+  .market-card .cover {
+    height: 120px; position: relative;
+    display: flex; align-items: flex-end; padding: 12px;
+  }
+  .market-card .cover-bg {
+    position: absolute; inset: 0; border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .market-card .cover .market-name {
+    position: relative; z-index: 1;
+    font-size: 18px; font-weight: 800; color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .market-card .body { padding: 14px; }
+  .market-card .meta { display: flex; gap: 14px; margin-top: 8px; }
+  .market-card .meta-item { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+
+  /* ===== 品牌档案表单 ===== */
+  #page-brand-form .upload-zone {
+    border: 2px dashed var(--green-light);
+    border-radius: 14px; background: #F8FDF0;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100px; cursor: pointer; gap: 8px;
+    transition: background .2s;
+  }
+  #page-brand-form .upload-zone:hover { background: var(--green-light); }
+  #page-brand-form .upload-zone .upload-icon { font-size: 36px; }
+  #page-brand-form .upload-zone .upload-tip { font-size: 13px; color: var(--text2); }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .photo-thumb {
+    aspect-ratio: 1; border-radius: 10px;
+    background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: pointer;
+  }
+
+  /* AI分析动画 */
+  .ai-analyzing {
+    display: none; text-align: center; padding: 28px;
+  }
+  .ai-analyzing.show { display: block; }
+  .ai-spinner {
+    width: 56px; height: 56px; margin: 0 auto 14px;
+    border: 4px solid var(--green-light);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  .ai-steps { margin-top: 14px; text-align: left; }
+  .ai-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; font-size: 13px; color: var(--text2);
+    border-bottom: 1px solid #f0f0f0;
+    animation: fadeIn .4s ease;
+  }
+  .ai-step .step-icon { font-size: 18px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 集客端 ===== */
+  .filter-row {
+    display: flex; gap: 8px; padding: 12px 16px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0; padding: 7px 16px;
+    border-radius: 20px; font-size: 13px; font-weight: 500;
+    background: var(--white); border: 1.5px solid #E8E8E8;
+    cursor: pointer; transition: all .2s;
+  }
+  .filter-chip.active {
+    background: var(--green); color: #fff;
+    border-color: var(--green);
+  }
+
+  /* 市集详情 */
+  .detail-cover {
+    height: 200px; position: relative;
+    display: flex; align-items: flex-end; padding: 20px;
+  }
+  .detail-cover .cover-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%);
+  }
+  .detail-cover .detail-title {
+    position: relative; z-index: 1;
+    color: #fff; font-size: 24px; font-weight: 900;
+  }
+  .brand-wall { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; }
+  .brand-logo {
+    width: 64px; height: 64px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; cursor: pointer; transition: transform .15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+  }
+  .brand-logo:active { transform: scale(.9); }
+
+  /* ===== 地图页 ===== */
+  #page-map .map-container {
+    margin: 16px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .map-svg { width: 100%; height: auto; display: block; }
+  .stall-booth {
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .stall-booth:hover rect, .stall-booth:hover circle { filter: brightness(1.1); }
+  .stall-booth.selected rect { stroke: var(--pink); stroke-width: 3; }
+  .route-line { pointer-events: none; }
+  .route-tab { display: flex; gap: 8px; padding: 0 16px 12px; }
+  .route-tab-btn {
+    flex: 1; padding: 10px; text-align: center;
+    border-radius: 12px; border: 1.5px solid #E8E8E8;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    background: var(--white); transition: all .2s;
+  }
+  .route-tab-btn.active { background: var(--blue-light); border-color: var(--blue); color: #1a6a9a; }
+  .style-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .style-tag {
+    padding: 6px 14px; border-radius: 20px; font-size: 13px;
+    background: var(--pink-light); color: #a83060;
+    border: 1.5px solid var(--pink); cursor: pointer;
+    transition: all .2s;
+  }
+  .style-tag.active { background: var(--pink); color: #fff; }
+
+  /* 弹窗 */
+  .popup-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); z-index: 500;
+    align-items: flex-end; justify-content: center;
+  }
+  .popup-overlay.show { display: flex; }
+  .popup-sheet {
+    background: var(--white); border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 480px;
+    padding: 20px; max-height: 70vh; overflow-y: auto;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .popup-handle {
+    width: 40px; height: 4px; background: #ddd;
+    border-radius: 2px; margin: 0 auto 16px;
+  }
+  .popup-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+
+  /* ===== 打卡页 ===== */
+  .checkin-item {
+    background: var(--white); border-radius: var(--radius);
+    padding: 16px; margin: 0 16px 12px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .checkin-icon { font-size: 36px; flex-shrink: 0; }
+  .checkin-body { flex: 1; }
+  .checkin-title { font-size: 15px; font-weight: 700; }
+  .checkin-desc { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .checkin-status {
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    border: none; cursor: pointer;
+  }
+  .checkin-status.todo { background: var(--green-light); color: #4a7c0d; }
+  .checkin-status.done { background: #f0f0f0; color: #aaa; }
+
+  /* 礼品弹窗 */
+  .gift-card {
+    background: linear-gradient(135deg, var(--pink), #f7c5d8);
+    border-radius: 20px; padding: 28px; text-align: center;
+    color: #fff; margin: 8px 0;
+  }
+  .gift-code {
+    font-size: 32px; font-weight: 900; letter-spacing: 4px;
+    background: rgba(255,255,255,.25); padding: 14px 24px;
+    border-radius: 14px; margin: 14px 0; display: inline-block;
+  }
+
+  /* ===== 客服页 ===== */
+  .chat-messages { padding: 16px; min-height: 300px; }
+  .chat-bubble {
+    max-width: 75%; padding: 12px 16px;
+    border-radius: 18px; font-size: 14px; line-height: 1.6;
+    margin-bottom: 12px; position: relative;
+  }
+  .chat-bubble.from-cs {
+    background: var(--white); box-shadow: var(--shadow);
+    margin-right: auto; border-bottom-left-radius: 4px;
+  }
+  .chat-bubble.from-user {
+    background: var(--green); color: #fff;
+    margin-left: auto; border-bottom-right-radius: 4px;
+  }
+  .chat-input-row {
+    display: flex; gap: 10px; padding: 12px 16px;
+    background: var(--white); border-top: 1px solid #f0f0f0;
+    position: sticky; bottom: 0;
+  }
+  .chat-input { flex: 1; }
+
+  /* ===== 分配结果 ===== */
+  .booth-map {
+    width: 100%; border-radius: 14px; overflow: hidden;
+    margin-bottom: 16px; background: #f8fdf0;
+    padding: 16px;
+  }
+  .booth-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .booth-cell {
+    aspect-ratio: 1; border-radius: 8px;
+    background: var(--green-light); border: 2px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: #4a7c0d;
+    transition: all .2s;
+  }
+  .booth-cell.highlight {
+    background: var(--yellow); border-color: #d4a000;
+    color: #665200; font-size: 12px; font-weight: 800;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  /* ===== 成功/状态页 ===== */
+  .status-page {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 60px 24px 40px;
+    min-height: 60vh;
+  }
+  .status-icon { font-size: 72px; margin-bottom: 18px; }
+  .status-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .status-desc { font-size: 14px; color: var(--text2); line-height: 1.8; max-width: 260px; }
+
+  /* ===== 动态表格 ===== */
+  .product-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .product-table th, .product-table td {
+    padding: 10px 8px; text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .product-table th { font-weight: 600; color: var(--text2); background: var(--bg); }
+  .product-table td input {
+    width: 100%; border: none; background: transparent;
+    font-size: 13px; outline: none; color: var(--text);
+  }
+  .product-table .del-btn {
+    background: none; border: none; color: var(--pink);
+    font-size: 18px; cursor: pointer; padding: 2px 6px;
+  }
+
+  /* ===== 滚动条 ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 2px; }
+
+  /* ===== 分隔线 ===== */
+  .divider { height: 8px; background: var(--bg); margin: 0 -18px; }
+  .section-title {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    padding: 16px 16px 8px;
+  }
+
+  /* 浮动客服按钮 */
+  .float-cs {
+    position: fixed; bottom: 96px; right: 16px; z-index: 300;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--white); box-shadow: 0 4px 18px rgba(0,0,0,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: pointer; border: none;
+    animation: floatBounce 3s ease-in-out infinite;
+  }
+  @keyframes floatBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .float-checkin {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    z-index: 300;
+    background: linear-gradient(135deg, var(--green), #6ab32d);
+    color: #fff; border: none; cursor: pointer;
+    padding: 14px 32px; border-radius: 50px;
+    font-size: 15px; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(140,200,75,.45);
+    display: none;
+  }
+
+  /* 进度条 */
+  .progress-bar-wrap { background: #E8F0DE; border-radius: 6px; height: 8px; margin: 8px 0; }
+  .progress-bar { height: 8px; border-radius: 6px; background: var(--green); transition: width .4s; }
+
+  /* toast */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.75); color: #fff;
+    padding: 10px 22px; border-radius: 20px;
+    font-size: 14px; z-index: 9999; display: none;
+    white-space: nowrap;
+    animation: fadeIn .2s;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ===== 加载动画 ===== -->
+<div class="loader-wrap" id="loader">
+  <div class="loader-flower">🌸</div>
+  <div class="loader-text">好玩'集'了 正在加载…</div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== 首页 ===== -->
+<div class="page active" id="page-home">
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <g class="sunflower-anim" transform-origin="60 60">
+        <ellipse cx="60" cy="20" rx="10" ry="18" fill="#F5D76E" opacity=".9"/>
+        <ellipse cx="60" cy="100" rx="10" ry="18" fill="#F5D76E" opacity=".9"/>
+        <ellipse cx="20" cy="60" rx="18" ry="10" fill="#F5D76E" opacity=".9"/>
+        <ellipse cx="100" cy="60" rx="18" ry="10" fill="#F5D76E" opacity=".9"/>
+        <ellipse cx="32" cy="32" rx="10" ry="18" fill="#F9C74F" opacity=".8" transform="rotate(45 32 32)"/>
+        <ellipse cx="88" cy="32" rx="10" ry="18" fill="#F9C74F" opacity=".8" transform="rotate(-45 88 32)"/>
+        <ellipse cx="32" cy="88" rx="10" ry="18" fill="#F9C74F" opacity=".8" transform="rotate(-45 32 88)"/>
+        <ellipse cx="88" cy="88" rx="10" ry="18" fill="#F9C74F" opacity=".8" transform="rotate(45 88 88)"/>
+      </g>
+      <circle cx="60" cy="60" r="22" fill="#7C4F00"/>
+      <circle cx="54" cy="55" r="3" fill="#5a3700" opacity=".6"/>
+      <circle cx="64" cy="55" r="3" fill="#5a3700" opacity=".6"/>
+      <circle cx="59" cy="64" r="3.5" fill="#5a3700" opacity=".6"/>
+      <circle cx="52" cy="63" r="2.5" fill="#5a3700" opacity=".5"/>
+      <circle cx="67" cy="63" r="2.5" fill="#5a3700" opacity=".5"/>
+    </svg>
+    <div class="app-title">好玩'集'了</div>
+    <div class="app-subtitle">🌸 发现身边最有趣的创意集市 🌸</div>
+    <div class="hero-btns">
+      <button class="hero-btn btn-stall" onclick="goto('page-stall-home')">
+        🌻 <span>我是摊主</span>
+      </button>
+      <button class="hero-btn btn-visitor" onclick="goto('page-visitor-home')">
+        🎪 <span>我是集客</span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-ticker">
+    <div class="scroll-ticker-inner">
+      <span class="ticker-item"><span class="ticker-dot">●</span> 上海·周末花市 5月24日开市</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 广州·文创手作节 5月25日</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 北京·复古潮流集 5月31日</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 成都·亲子创意节 6月1日</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 杭州·植物花艺展 6月7日</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 上海·周末花市 5月24日开市</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 广州·文创手作节 5月25日</span>
+      <span class="ticker-item"><span class="ticker-dot">●</span> 北京·复古潮流集 5月31日</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 摊主：管理首页 ===== -->
+<div class="page" id="page-stall-home">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-home')">←</button>
+    <div class="title">摊位管理</div>
+    <div class="placeholder"></div>
+  </div>
+  <div id="page-stall-home" style="position:relative; overflow:hidden">
+    <div class="hero-strip">
+      <div class="deco-flower">🌻</div>
+      <h1>你好，摊主！</h1>
+      <p>管理你的品牌，寻找最适合的市集</p>
+      <div style="margin-top:16px; display:flex; gap:12px;">
+        <span class="badge badge-green">已入驻 2 场市集</span>
+        <span class="badge badge-yellow">待布展 1 场</span>
+      </div>
+    </div>
+  </div>
+  <div class="stall-actions">
+    <button class="stall-action-btn" onclick="goto('page-brand-form')">
+      <div class="icon">🌹</div>
+      <div class="label">品牌档案</div>
+      <div class="desc">创建/编辑品牌</div>
+    </button>
+    <button class="stall-action-btn" onclick="goto('page-market-recommend')">
+      <div class="icon">🎪</div>
+      <div class="label">推荐市集</div>
+      <div class="desc">发现合适的集市</div>
+    </button>
+    <button class="stall-action-btn" onclick="goto('page-signup-record')">
+      <div class="icon">📋</div>
+      <div class="label">报名记录</div>
+      <div class="desc">查看我的报名</div>
+    </button>
+    <button class="stall-action-btn" onclick="goto('page-booth-upload')">
+      <div class="icon">📷</div>
+      <div class="label">布展上传</div>
+      <div class="desc">上传布置照片</div>
+    </button>
+  </div>
+
+  <div class="section-title">📍 推荐市集</div>
+  <div class="market-card" onclick="goto('page-market-recommend')">
+    <div class="cover" style="height:130px;">
+      <div class="cover-bg" style="background:linear-gradient(135deg,#8CC84B,#C8E6A0);"></div>
+      <div style="position:relative;z-index:1;">
+        <div class="market-name">🌿 植物花艺节</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:3px;">与你的花艺作品相遇</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div class="meta-item">📅 6月7日</div>
+        <div class="meta-item">📍 杭州西湖边</div>
+        <div class="meta-item">💰 ¥180/天</div>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+        <span class="badge badge-green">与你品牌高度匹配 ✨</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="market-card" onclick="goto('page-market-recommend')">
+    <div class="cover" style="height:130px;">
+      <div class="cover-bg" style="background:linear-gradient(135deg,#F9A8C0,#f7d4e2);"></div>
+      <div style="position:relative;z-index:1;">
+        <div class="market-name">🌸 春日手作展</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:3px;">手工艺人的温暖聚集</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div class="meta-item">📅 5月31日</div>
+        <div class="meta-item">📍 上海创智天地</div>
+        <div class="meta-item">💰 ¥220/天</div>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+        <span class="badge badge-pink">艺术美学类 🎨</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 摊主：品牌档案 ===== -->
+<div class="page" id="page-brand-form">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-stall-home')">←</button>
+    <div class="title">品牌档案</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:16px;" id="brand-form-content">
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">品牌名称 *</label>
+        <input class="input" placeholder="输入你的品牌名称" id="brand-name" value="花间小铺">
+      </div>
+      <div class="form-group">
+        <label class="form-label">品牌 LOGO / IP形象</label>
+        <div class="upload-zone" onclick="showToast('请选择图片文件')">
+          <div class="upload-icon">🌻</div>
+          <div class="upload-tip">点击上传 LOGO 图片</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">产品设计理念 *</label>
+        <textarea class="textarea" placeholder="描述你的品牌理念、风格特色…" id="brand-desc">手工编织的温度与植物美学的融合，每一件作品都是自然的馈赠。</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">产品照片（最多6张）</label>
+        <div class="photo-grid">
+          <div class="photo-thumb">🌸</div>
+          <div class="photo-thumb">🌷</div>
+          <div class="photo-thumb">🌿</div>
+          <div class="photo-thumb" onclick="showToast('点击上传图片')">＋</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="startAIAnalysis()" style="margin-top:8px;">
+      ✨ 提交并 AI 分析
+    </button>
+    <!-- AI分析动画 -->
+    <div class="ai-analyzing" id="ai-analyzing">
+      <div class="ai-spinner"></div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);">AI 正在分析你的品牌…</div>
+      <div class="ai-steps" id="ai-steps"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 摊主：市集推荐 ===== -->
+<div class="page" id="page-market-recommend">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-stall-home')">←</button>
+    <div class="title">为你推荐的市集</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:0 0 16px;">
+    <div class="card" style="background:linear-gradient(135deg,#f0fde8,#fff9e8);border:1.5px solid var(--green-light);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:22px;">✨</span>
+        <span style="font-weight:700;font-size:15px;">AI 分析结果</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">
+        根据你的品牌理念，已将 <strong>花间小铺</strong> 归类为 <span class="badge badge-green">植物花艺</span> <span class="badge badge-green">手帐文具</span> 类别，以下市集与你高度匹配！
+      </p>
+    </div>
+
+    <div class="market-card">
+      <div class="cover" style="height:140px;">
+        <div class="cover-bg" style="background:linear-gradient(135deg,#8CC84B,#5a9e20);"></div>
+        <div style="position:absolute;right:14px;top:14px;z-index:1;"><span class="badge badge-yellow">🔥 热门</span></div>
+        <div style="position:relative;z-index:1;">
+          <div class="market-name">🌿 植物花艺节</div>
+          <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:4px;">匹配度 98%</div>
+        </div>
+      </div>
+      <div class="body">
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:10px;">打卡玩法：集满3枚花艺印章·与向日葵拍照·盲盒抽奖</div>
+        <div class="meta">
+          <div class="meta-item">📅 6月7-8日</div>
+          <div class="meta-item">📍 杭州·西湖</div>
+          <div class="meta-item">💰 ¥180/天</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button class="btn btn-outline" style="flex:1;padding:10px;" onclick="showToast('已加入关注 ❤️')">💛 感兴趣</button>
+          <button class="btn btn-primary" style="flex:1;padding:10px;" onclick="goto('page-signup-form')">🌟 我要参加</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="market-card">
+      <div class="cover" style="height:140px;">
+        <div class="cover-bg" style="background:linear-gradient(135deg,#F9A8C0,#e07090);"></div>
+        <div style="position:relative;z-index:1;">
+          <div class="market-name">🌸 春日手作展</div>
+          <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:4px;">匹配度 85%</div>
+        </div>
+      </div>
+      <div class="body">
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:10px;">打卡玩法：参与手作工坊·作品投票·拍照打卡领明信片</div>
+        <div class="meta">
+          <div class="meta-item">📅 5月31日</div>
+          <div class="meta-item">📍 上海·创智天地</div>
+          <div class="meta-item">💰 ¥220/天</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button class="btn btn-outline" style="flex:1;padding:10px;" onclick="showToast('已加入关注 ❤️')">💛 感兴趣</button>
+          <button class="btn btn-primary" style="flex:1;padding:10px;" onclick="goto('page-signup-form')">🌟 我要参加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 摊主：报名资料完善 ===== -->
+<div class="page" id="page-signup-form">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-market-recommend')">←</button>
+    <div class="title">完善报名资料</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:16px;">
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">📋 基础资料</div>
+      <div class="form-group">
+        <label class="form-label">品牌名</label>
+        <input class="input" value="花间小铺" readonly style="background:#f5f5f5;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">LOGO / 名片</label>
+        <div class="upload-zone" onclick="showToast('请选择文件')">
+          <div class="upload-icon">📎</div>
+          <div class="upload-tip">上传名片 / 宣传物料</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="font-size:14px;font-weight:700;">🛍️ 产品介绍</div>
+        <button class="btn btn-outline" style="padding:6px 14px;font-size:13px;" onclick="addProductRow()">+ 添加产品</button>
+      </div>
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th>产品名</th><th>设计理念</th><th>价格</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="product-tbody">
+          <tr>
+            <td><input placeholder="如：玫瑰花环" value="玫瑰花环"></td>
+            <td><input placeholder="理念" value="自然浪漫"></td>
+            <td><input placeholder="¥" value="¥128"></td>
+            <td><button class="del-btn" onclick="delRow(this)">×</button></td>
+          </tr>
+          <tr>
+            <td><input placeholder="如：向日葵花束" value="向日葵花束"></td>
+            <td><input placeholder="理念" value="温暖治愈"></td>
+            <td><input placeholder="¥" value="¥88"></td>
+            <td><button class="del-btn" onclick="delRow(this)">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">📣 营销备注</div>
+      <div class="form-group">
+        <label class="form-label">宣传平台</label>
+        <input class="input" placeholder="如：小红书@花间小铺" value="小红书@花间小铺">
+      </div>
+      <div class="form-group">
+        <label class="form-label">集赞活动规则</label>
+        <textarea class="textarea" placeholder="如：晒图集满20赞送手作卡片…">晒图集满20赞，凭截图到摊位领手作明信片一张</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">摊位位置需求</label>
+        <textarea class="textarea" placeholder="如：靠近入口、角落位置…">偏好靠近花艺区域，角落或入口附近均可</textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="submitSignup()" style="margin-top:8px;">
+      🎯 提交报名
+    </button>
+  </div>
+</div>
+
+<!-- ===== 摊主：报名记录 ===== -->
+<div class="page" id="page-signup-record">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-stall-home')">←</button>
+    <div class="title">我的报名记录</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:16px;">
+    <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+      <div style="font-size:40px;">🌿</div>
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:700;">植物花艺节</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:3px;">6月7-8日 · 杭州西湖边</div>
+        <div style="margin-top:8px;">
+          <span class="badge badge-yellow">⏳ 等待位置分配</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-top:8px;">
+          <div class="progress-bar" style="width:60%;"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:3px;">资料已提交，等待主办方审核分配</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;gap:14px;" onclick="goto('page-booth-allocation')">
+      <div style="font-size:40px;">🌸</div>
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:700;">春日手作展</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:3px;">5月31日 · 上海创智天地</div>
+        <div style="margin-top:8px;">
+          <span class="badge badge-green">✅ 摊位已分配</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-top:8px;">
+          <div class="progress-bar" style="width:100%;"></div>
+        </div>
+        <div style="font-size:11px;color:var(--green);margin-top:3px;font-weight:600;">点击查看摊位 A-12 详情 →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 摊主：分配结果与布展 ===== -->
+<div class="page" id="page-booth-allocation">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-signup-record')">←</button>
+    <div class="title">摊位分配结果</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:16px;">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,#fffef0,#f0fde8);">
+      <div style="font-size:48px;margin-bottom:8px;">🎊</div>
+      <div style="font-size:24px;font-weight:900;color:var(--green);">摊位 A-12</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:6px;">春日手作展 · 5月31日 · 上海创智天地</div>
+      <div style="margin-top:12px;padding:12px;background:rgba(255,255,255,.6);border-radius:12px;font-size:13px;line-height:1.7;text-align:left;">
+        📍 位于 A 区第12号位，靠近入口右侧，人流量较大<br>
+        📐 摊位尺寸：2m × 1.5m<br>
+        ⏰ 布展时间：5月30日 14:00 - 18:00
+      </div>
+    </div>
+
+    <div class="section-title" style="padding-left:0;">🗺️ 摊位地图示意</div>
+    <div class="booth-map">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;text-align:center;">A 区 · 已高亮显示你的位置</div>
+      <div class="booth-grid">
+        <div class="booth-cell">A1</div><div class="booth-cell">A2</div>
+        <div class="booth-cell">A3</div><div class="booth-cell">A4</div><div class="booth-cell">A5</div>
+        <div class="booth-cell">A6</div><div class="booth-cell">A7</div>
+        <div class="booth-cell">A8</div><div class="booth-cell">A9</div><div class="booth-cell">A10</div>
+        <div class="booth-cell">A11</div>
+        <div class="booth-cell highlight">A12 ★</div>
+        <div class="booth-cell">A13</div><div class="booth-cell">A14</div><div class="booth-cell">A15</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="goto('page-booth-upload')" style="margin-top:8px;">
+      📷 上传布置照片
+    </button>
+  </div>
+</div>
+
+<!-- ===== 摊主：布展上传 ===== -->
+<div class="page" id="page-booth-upload">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-stall-home')">←</button>
+    <div class="title">布展照片上传</div>
+    <div class="placeholder"></div>
+  </div>
+  <div style="padding:16px;">
+    <div class="card" style="background:linear-gradient(135deg,#fffef0,#fff9e8);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:22px;">⏰</span>
+        <span style="font-size:14px;font-weight:700;">布展时间节点</span>
+      </div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8;">
+        市集开始前1日（5月30日）开放上传<br>
+        上传后，前台地图小图标将同步更新 🗺️
+      </div>
+    </div>
+    <div style="height:14px;"></div>
+    <div class="upload-zone" onclick="simulateUpload()" style="min-height:160px;">
+      <div class="upload-icon">📷</div>
+      <div class="upload-tip">点击拍照 / 选择图片</div>
+      <div style="font-size:11px;color:#bbb;margin-top:4px;">支持 JPG、PNG，最大 10MB</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;" id="upload-preview">
+      <div class="photo-thumb" style="background:linear-gradient(135deg,#C8E6A0,#8CC84B);">🌸</div>
+      <div class="photo-thumb" style="background:linear-gradient(135deg,#FDE8F0,#F9A8C0);">🌷</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="showToast('✅ 布展照片已上传！地图已同步更新 🗺️')" style="margin-top:16px;">
+      ✅ 确认上传
+    </button>
+  </div>
+</div>
+
+<!-- ===== 集客：探索首页 ===== -->
+<div class="page" id="page-visitor-home">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-home')">←</button>
+    <div class="title">发现集市</div>
+    <div style="font-size:22px;cursor:pointer;" onclick="showToast('🏙️ 城市选择')">📍上海</div>
+  </div>
+
+  <!-- 分类横向滚动 -->
+  <div class="filter-row" id="filter-row">
+    <div class="filter-chip active" onclick="setFilter(this)">🌟 全部</div>
+    <div class="filter-chip" onclick="setFilter(this)">🎉 节假日</div>
+    <div class="filter-chip" onclick="setFilter(this)">🍜 美食饮品</div>
+    <div class="filter-chip" onclick="setFilter(this)">🐾 宠物</div>
+    <div class="filter-chip" onclick="setFilter(this)">📚 文学书籍</div>
+    <div class="filter-chip" onclick="setFilter(this)">🎨 艺术美学</div>
+    <div class="filter-chip" onclick="setFilter(this)">🏺 非遗手作</div>
+    <div class="filter-chip" onclick="setFilter(this)">📒 手帐文具</div>
+    <div class="filter-chip" onclick="setFilter(this)">🕶️ 复古潮流</div>
+    <div class="filter-chip" onclick="setFilter(this)">🌿 植物花艺</div>
+    <div class="filter-chip" onclick="setFilter(this)">👶 亲子互动</div>
+  </div>
+
+  <!-- 市集列表 -->
+  <div class="market-card" onclick="goto('page-market-detail')">
+    <div class="cover" style="height:150px;">
+      <div class="cover-bg" style="background:linear-gradient(135deg,#8CC84B,#4a8e1a);"></div>
+      <div style="position:absolute;top:12px;right:12px;z-index:1;"><span class="badge" style="background:rgba(255,255,255,.9);color:#4a7c0d;">🟢 进行中</span></div>
+      <div style="position:relative;z-index:1;padding:4px 0;">
+        <div class="market-name">🌿 植物花艺节</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:3px;">与花为邻，与美相遇</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div class="meta-item">📅 6月7-8日</div>
+        <div class="meta-item">📍 杭州·西湖</div>
+        <div class="meta-item">👥 2.3k人关注</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="market-card" onclick="goto('page-market-detail')">
+    <div class="cover" style="height:150px;">
+      <div class="cover-bg" style="background:linear-gradient(135deg,#F9A8C0,#c0406a);"></div>
+      <div style="position:absolute;top:12px;right:12px;z-index:1;"><span class="badge" style="background:rgba(255,255,255,.9);color:#a83060;">⏳ 即将开始</span></div>
+      <div style="position:relative;z-index:1;padding:4px 0;">
+        <div class="market-name">🌸 春日手作展</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:3px;">每一针线都有温度</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div class="meta-item">📅 5月31日</div>
+        <div class="meta-item">📍 上海·创智天地</div>
+        <div class="meta-item">👥 1.8k人关注</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="market-card" onclick="goto('page-market-detail')">
+    <div class="cover" style="height:150px;">
+      <div class="cover-bg" style="background:linear-gradient(135deg,#8FC7E8,#3a7ab0);"></div>
+      <div style="position:absolute;top:12px;right:12px;z-index:1;"><span class="badge" style="background:rgba(255,255,255,.9);color:#1a6a9a;">⏳ 即将开始</span></div>
+      <div style="position:relative;z-index:1;padding:4px 0;">
+        <div class="market-name">🕶️ 复古潮流集</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:3px;">时光倒流，复古再燃</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div class="meta-item">📅 5月31日</div>
+        <div class="meta-item">📍 北京·798艺术区</div>
+        <div class="meta-item">👥 3.1k人关注</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav" id="visitor-bottom-nav">
+    <div class="nav-item active" onclick="switchTab(this,'page-visitor-home')">
+      <div class="icon">🏠</div><div class="label">首页</div>
+    </div>
+    <div class="nav-item" onclick="switchTab(this,'page-checkin')">
+      <div class="icon">📍</div><div class="label">我的打卡</div>
+    </div>
+    <div class="nav-item" onclick="switchTab(this,'page-cs')">
+      <div class="icon">💬</div><div class="label">客服中心</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 集客：市集详情 ===== -->
+<div class="page" id="page-market-detail">
+  <div style="position:relative;">
+    <div class="detail-cover" style="background:linear-gradient(135deg,#8CC84B,#4a8e1a);">
+      <div class="cover-overlay"></div>
+      <button class="back-btn" style="position:absolute;top:14px;left:14px;z-index:2;background:rgba(255,255,255,.8);" onclick="goto('page-visitor-home')">←</button>
+      <div class="detail-title">🌿 植物花艺节</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="badge badge-green">🟢 进行中</span>
+      <span class="badge badge-green">植物花艺</span>
+    </div>
+    <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px;"><span>📅</span> 6月7日（周六）- 8日（周日）10:00 - 18:00</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px;"><span>📍</span> 浙江省杭州市西湖区湖滨公园</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px;"><span>🎫</span> 免费入场 · 打卡有礼</div>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="goto('page-map')">
+        🗺️ 查看地图与路线规划
+      </button>
+    </div>
+  </div>
+
+  <div class="section-title">🏪 参展品牌墙</div>
+  <div class="brand-wall">
+    <div class="brand-logo" style="background:linear-gradient(135deg,#C8E6A0,#8CC84B);" onclick="showBrandPopup('花间小铺','🌹','专注手工植物编织，用花草创造温柔生活美学。<br>主打产品：玫瑰花环 ¥128 · 向日葵花束 ¥88')">🌹</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#FDE8F0,#F9A8C0);" onclick="showBrandPopup('绿野仙踪','🌿','自然系干花标本与手作植物灯。<br>主打产品：压花书签 ¥35 · 干花相框 ¥168')">🌿</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#D6EEF8,#8FC7E8);" onclick="showBrandPopup('蓝色泡泡','💙','北欧风多肉植物组合盆栽。<br>主打产品：迷你多肉组合 ¥58 · 苔藓微景观 ¥128')">🪴</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#FFF3C4,#F5D76E);" onclick="showBrandPopup('向阳花开','🌻','向日葵与秋日暖调花艺设计。<br>主打产品：向日葵花束 ¥68 · 暖秋花艺礼盒 ¥198')">🌻</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#f9d0d0,#e87070);" onclick="showBrandPopup('玫瑰物语','🌷','手工玫瑰永生花与香薰产品。<br>主打产品：永生玫瑰 ¥89 · 玫瑰香薰蜡烛 ¥138')">🌷</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#e0d0f0,#a070c0);" onclick="showBrandPopup('薰衣草庄园','💜','法式薰衣草主题香氛与手作。<br>主打产品：薰衣草香包 ¥45 · 干花花束 ¥98')">💜</div>
+    <div class="brand-logo" style="background:linear-gradient(135deg,#d0f0e0,#50c080);" onclick="showBrandPopup('青苔小屋','🍃','自然苔藓艺术品与绿植装置。<br>主打产品：苔藓球 ¥78 · 苔藓画框 ¥198')">🍃</div>
+    <div class="brand-logo" style="background:#f5f5f5;color:#bbb;font-size:20px;" onclick="showToast('更多品牌即将入驻...')">+3</div>
+  </div>
+
+  <!-- 悬浮客服 -->
+  <button class="float-cs" onclick="goto('page-cs')">💬</button>
+</div>
+
+<!-- ===== 集客：地图与路线规划 ===== -->
+<div class="page" id="page-map">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-market-detail')">←</button>
+    <div class="title">摊位地图</div>
+    <div class="placeholder"></div>
+  </div>
+
+  <!-- SVG地图 -->
+  <div class="map-container">
+    <svg class="map-svg" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" id="market-map">
+      <!-- 背景 -->
+      <rect width="400" height="280" fill="#F8FDF0" rx="0"/>
+      <!-- 入口标识 -->
+      <rect x="170" y="260" width="60" height="16" rx="8" fill="#8CC84B"/>
+      <text x="200" y="272" text-anchor="middle" font-size="9" fill="white" font-weight="bold">🚪 入口</text>
+      <!-- 主通道 -->
+      <rect x="185" y="40" width="30" height="220" fill="#E8F5D0" rx="4"/>
+      <text x="200" y="160" text-anchor="middle" font-size="8" fill="#aaa" transform="rotate(-90 200 160)">主通道</text>
+
+      <!-- A区摊位 -->
+      <text x="60" y="30" font-size="11" fill="#4a7c0d" font-weight="bold">A 区</text>
+      <g class="stall-booth" onclick="showBoothInfo('A1','花间小铺','🌹','玫瑰花环 ¥128 · 向日葵花束 ¥88')" id="booth-A1">
+        <rect x="20" y="40" width="50" height="40" rx="8" fill="#C8E6A0" stroke="#8CC84B" stroke-width="1.5"/>
+        <text x="45" y="57" text-anchor="middle" font-size="10">🌹</text>
+        <text x="45" y="70" text-anchor="middle" font-size="8" fill="#4a7c0d">A1</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('A2','绿野仙踪','🌿','压花书签 ¥35 · 干花相框 ¥168')" id="booth-A2">
+        <rect x="78" y="40" width="50" height="40" rx="8" fill="#C8E6A0" stroke="#8CC84B" stroke-width="1.5"/>
+        <text x="103" y="57" text-anchor="middle" font-size="10">🌿</text>
+        <text x="103" y="70" text-anchor="middle" font-size="8" fill="#4a7c0d">A2</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('A3','蓝色泡泡','🪴','迷你多肉组合 ¥58 · 苔藓微景观 ¥128')" id="booth-A3">
+        <rect x="20" y="90" width="50" height="40" rx="8" fill="#D6EEF8" stroke="#8FC7E8" stroke-width="1.5"/>
+        <text x="45" y="107" text-anchor="middle" font-size="10">🪴</text>
+        <text x="45" y="120" text-anchor="middle" font-size="8" fill="#1a6a9a">A3</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('A4','向阳花开','🌻','向日葵花束 ¥68 · 暖秋花艺礼盒 ¥198')" id="booth-A4">
+        <rect x="78" y="90" width="50" height="40" rx="8" fill="#FFF3C4" stroke="#F5D76E" stroke-width="1.5"/>
+        <text x="103" y="107" text-anchor="middle" font-size="10">🌻</text>
+        <text x="103" y="120" text-anchor="middle" font-size="8" fill="#9a6700">A4</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('A5','玫瑰物语','🌷','永生玫瑰 ¥89 · 玫瑰香薰蜡烛 ¥138')" id="booth-A5">
+        <rect x="20" y="140" width="50" height="40" rx="8" fill="#FDE8F0" stroke="#F9A8C0" stroke-width="1.5"/>
+        <text x="45" y="157" text-anchor="middle" font-size="10">🌷</text>
+        <text x="45" y="170" text-anchor="middle" font-size="8" fill="#a83060">A5</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('A6','薰衣草庄园','💜','薰衣草香包 ¥45 · 干花花束 ¥98')" id="booth-A6">
+        <rect x="78" y="140" width="50" height="40" rx="8" fill="#EEE0FF" stroke="#a070c0" stroke-width="1.5"/>
+        <text x="103" y="157" text-anchor="middle" font-size="10">💜</text>
+        <text x="103" y="170" text-anchor="middle" font-size="8" fill="#7030a0">A6</text>
+      </g>
+
+      <!-- B区摊位 -->
+      <text x="230" y="30" font-size="11" fill="#4a7c0d" font-weight="bold">B 区</text>
+      <g class="stall-booth" onclick="showBoothInfo('B1','青苔小屋','🍃','苔藓球 ¥78 · 苔藓画框 ¥198')" id="booth-B1">
+        <rect x="220" y="40" width="50" height="40" rx="8" fill="#C8E6A0" stroke="#8CC84B" stroke-width="1.5"/>
+        <text x="245" y="57" text-anchor="middle" font-size="10">🍃</text>
+        <text x="245" y="70" text-anchor="middle" font-size="8" fill="#4a7c0d">B1</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B2','花园物语','🌺','手作花篮 ¥99 · 香草盆栽 ¥68')" id="booth-B2">
+        <rect x="278" y="40" width="50" height="40" rx="8" fill="#FDE8F0" stroke="#F9A8C0" stroke-width="1.5"/>
+        <text x="303" y="57" text-anchor="middle" font-size="10">🌺</text>
+        <text x="303" y="70" text-anchor="middle" font-size="8" fill="#a83060">B2</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B3','绿意生活','🌱','种子礼盒 ¥58 · 绿植摆件 ¥88')" id="booth-B3">
+        <rect x="336" y="40" width="50" height="40" rx="8" fill="#C8E6A0" stroke="#8CC84B" stroke-width="1.5"/>
+        <text x="361" y="57" text-anchor="middle" font-size="10">🌱</text>
+        <text x="361" y="70" text-anchor="middle" font-size="8" fill="#4a7c0d">B3</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B4','花艺工坊','🌼','花艺课体验 ¥128 · DIY花束 ¥88')" id="booth-B4">
+        <rect x="220" y="90" width="50" height="40" rx="8" fill="#FFF3C4" stroke="#F5D76E" stroke-width="1.5"/>
+        <text x="245" y="107" text-anchor="middle" font-size="10">🌼</text>
+        <text x="245" y="120" text-anchor="middle" font-size="8" fill="#9a6700">B4</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B5','叶脉书坊','📖','植物押花书签 ¥28 · 标本册 ¥138')" id="booth-B5">
+        <rect x="278" y="90" width="50" height="40" rx="8" fill="#D6EEF8" stroke="#8FC7E8" stroke-width="1.5"/>
+        <text x="303" y="107" text-anchor="middle" font-size="10">📖</text>
+        <text x="303" y="120" text-anchor="middle" font-size="8" fill="#1a6a9a">B5</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B6','花香集','🧴','纯天然香皂 ¥48 · 植物精油 ¥168')" id="booth-B6">
+        <rect x="336" y="90" width="50" height="40" rx="8" fill="#EEE0FF" stroke="#a070c0" stroke-width="1.5"/>
+        <text x="361" y="107" text-anchor="middle" font-size="10">🧴</text>
+        <text x="361" y="120" text-anchor="middle" font-size="8" fill="#7030a0">B6</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B7','觅野集','🍵','草本茶饮 ¥28 · 花茶礼盒 ¥98')" id="booth-B7">
+        <rect x="220" y="140" width="50" height="40" rx="8" fill="#C8E6A0" stroke="#8CC84B" stroke-width="1.5"/>
+        <text x="245" y="157" text-anchor="middle" font-size="10">🍵</text>
+        <text x="245" y="170" text-anchor="middle" font-size="8" fill="#4a7c0d">B7</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B8','七彩印象','🎨','手绘花卉周边 ¥38 · 帆布袋 ¥68')" id="booth-B8">
+        <rect x="278" y="140" width="50" height="40" rx="8" fill="#FDE8F0" stroke="#F9A8C0" stroke-width="1.5"/>
+        <text x="303" y="157" text-anchor="middle" font-size="10">🎨</text>
+        <text x="303" y="170" text-anchor="middle" font-size="8" fill="#a83060">B8</text>
+      </g>
+      <g class="stall-booth" onclick="showBoothInfo('B9','阳光花房','☀️','太阳花种苗 ¥38 · 多肉礼盒 ¥78')" id="booth-B9">
+        <rect x="336" y="140" width="50" height="40" rx="8" fill="#FFF3C4" stroke="#F5D76E" stroke-width="1.5"/>
+        <text x="361" y="157" text-anchor="middle" font-size="10">☀️</text>
+        <text x="361" y="170" text-anchor="middle" font-size="8" fill="#9a6700">B9</text>
+      </g>
+
+      <!-- 服务台 -->
+      <rect x="150" y="200" width="100" height="34" rx="10" fill="#F9A8C0"/>
+      <text x="200" y="214" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">🛎️ 服务台</text>
+      <text x="200" y="226" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.8)">打卡领礼·咨询</text>
+
+      <!-- 规划路线（默认隐藏） -->
+      <polyline id="route-line" class="route-line" points="" fill="none" stroke="#F9A8C0" stroke-width="3" stroke-dasharray="8,5" opacity="0.8" display="none"/>
+      <!-- 路线序号标记 -->
+      <g id="route-markers"></g>
+    </svg>
+  </div>
+
+  <!-- 路线选择 -->
+  <div class="route-tab">
+    <button class="route-tab-btn active" id="tab-custom" onclick="switchRoute('custom')">✋ 自主定制</button>
+    <button class="route-tab-btn" id="tab-auto" onclick="switchRoute('auto')">✨ 智能推荐</button>
+  </div>
+
+  <!-- 自主定制 -->
+  <div id="panel-custom" style="padding:0 16px 16px;">
+    <div class="card" style="padding:14px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">点击地图摊位选择</div>
+      <div id="selected-booths" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;">
+        <span style="font-size:13px;color:var(--text2);">尚未选择任何摊位</span>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="generateRoute()">🗺️ 生成最优路线</button>
+  </div>
+
+  <!-- 智能推荐 -->
+  <div id="panel-auto" style="display:none;padding:0 16px 16px;">
+    <div class="card" style="padding:14px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">🌟 告诉我你的偏好</div>
+      <div class="form-group">
+        <label class="form-label">喜欢的风格</label>
+        <div class="style-tags">
+          <div class="style-tag" onclick="toggleStyle(this)">🌸 自然系</div>
+          <div class="style-tag active" onclick="toggleStyle(this)">🎨 艺术感</div>
+          <div class="style-tag" onclick="toggleStyle(this)">🕶️ 复古风</div>
+          <div class="style-tag" onclick="toggleStyle(this)">🌿 清新简约</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">预算区间</label>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input class="input" style="width:90px;" placeholder="¥" value="50" id="price-min">
+          <span style="color:var(--text2);">—</span>
+          <input class="input" style="width:90px;" placeholder="¥" value="200" id="price-max">
+        </div>
+      </div>
+      <button class="btn btn-yellow btn-block" onclick="autoRecommend()">✨ 智能推荐路线</button>
+    </div>
+    <div id="auto-result" style="display:none;" class="card" style="background:linear-gradient(135deg,#f0fde8,#fff9e8);">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">🎯 为你推荐</div>
+      <div id="auto-route-list"></div>
+    </div>
+  </div>
+
+  <!-- 开始打卡浮动按钮 -->
+  <button class="float-checkin" id="float-checkin" onclick="goto('page-checkin')">
+    📍 开始打卡之旅
+  </button>
+  <button class="float-cs" onclick="goto('page-cs')">💬</button>
+</div>
+
+<!-- ===== 集客：打卡玩法 ===== -->
+<div class="page" id="page-checkin">
+  <div class="topbar">
+    <button class="back-btn" onclick="goto('page-map')">←</button>
+    <div class="title">打卡任务</div>
+    <div class="placeholder"></div>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,#f0fde8,#fff9e8);">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:16px;font-weight:800;">今日打卡进度</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:3px;">完成任务领取神秘礼物 🎁</div>
+      </div>
+      <div style="font-size:28px;font-weight:900;color:var(--green);" id="checkin-count">2 / 4</div>
+    </div>
+    <div class="progress-bar-wrap" style="margin-top:10px;">
+      <div class="progress-bar" style="width:50%;" id="checkin-progress"></div>
+    </div>
+  </div>
+
+  <div class="checkin-item" id="task-1">
+    <div class="checkin-icon">🌹</div>
+    <div class="checkin-body">
+      <div class="checkin-title">与"玫瑰摊位"合影</div>
+      <div class="checkin-desc">找到 A5 玫瑰物语摊位，与摊主或花束合照一张</div>
+    </div>
+    <button class="checkin-status done">✅ 已完成</button>
+  </div>
+
+  <div class="checkin-item" id="task-2">
+    <div class="checkin-icon">🏅</div>
+    <div class="checkin-body">
+      <div class="checkin-title">集齐 3 枚花艺印章</div>
+      <div class="checkin-desc">前往服务台领取印章册，到指定摊位盖章</div>
+    </div>
+    <button class="checkin-status done">✅ 已完成</button>
+  </div>
+
+  <div class="checkin-item" id="task-3">
+    <div class="checkin-icon">🌻</div>
+    <div class="checkin-body">
+      <div class="checkin-title">向日葵摊位打卡</div>
+      <div class="checkin-desc">前往 B区 向阳花开摊位，拍摄向日葵照片并上传</div>
+    </div>
+    <button class="checkin-status todo" onclick="uploadProof(3)">📷 上传凭证</button>
+  </div>
+
+  <div class="checkin-item" id="task-4">
+    <div class="checkin-icon">🎨</div>
+    <div class="checkin-body">
+      <div class="checkin-title">参与手作体验工坊</div>
+      <div class="checkin-desc">到 B4 花艺工坊参与 DIY 体验，完成作品后上传</div>
+    </div>
+    <button class="checkin-status todo" onclick="uploadProof(4)">📷 上传凭证</button>
+  </div>
+
+  <div style="margin:16px;">
+    <button class="btn btn-pink btn-block" onclick="claimGift()" id="claim-btn" style="display:none;">
+      🎁 领取神秘礼物
+    </button>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav" id="checkin-bottom-nav">
+    <div class="nav-item" onclick="switchTab(this,'page-visitor-home')">
+      <div class="icon">🏠</div><div class="label">首页</div>
+    </div>
+    <div class="nav-item active" onclick="switchTab(this,'page-checkin')">
+      <div class="icon">📍</div><div class="label">我的打卡</div>
+    </div>
+    <div class="nav-item" onclick="switchTab(this,'page-cs')">
+      <div class="icon">💬</div><div class="label">客服中心</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 集客：客服中心 ===== -->
+<div class="page" id="page-cs">
+  <div class="topbar">
+    <button class="back-btn" onclick="history.back()">←</button>
+    <div class="title">客服中心</div>
+    <div class="placeholder"></div>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div style="text-align:center;margin-bottom:16px;">
+      <span style="font-size:12px;color:#ccc;background:#f0f0f0;padding:4px 12px;border-radius:10px;">今天 17:30</span>
+    </div>
+    <div class="chat-bubble from-cs">
+      你好～我是好玩'集'了的专属助手 🌸<br>
+      有任何问题都可以问我哦！比如：<br>
+      • 摊位位置在哪？<br>
+      • 打卡任务怎么完成？<br>
+      • 神秘礼物如何领取？
+    </div>
+    <div class="chat-bubble from-user">请问 A1 花间小铺在哪里？</div>
+    <div class="chat-bubble from-cs">
+      花间小铺位于 <strong>A 区 1 号摊位</strong>，在入口进来左手边第一家 🌹<br>
+      您可以在地图页面看到高亮标注哦～
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <input class="input chat-input" placeholder="输入问题…" id="chat-input" onkeypress="if(event.key==='Enter')sendMsg()">
+    <button class="btn btn-primary" onclick="sendMsg()" style="padding:11px 18px;">发送</button>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav" id="cs-bottom-nav">
+    <div class="nav-item" onclick="switchTab(this,'page-visitor-home')">
+      <div class="icon">🏠</div><div class="label">首页</div>
+    </div>
+    <div class="nav-item" onclick="switchTab(this,'page-checkin')">
+      <div class="icon">📍</div><div class="label">我的打卡</div>
+    </div>
+    <div class="nav-item active" onclick="switchTab(this,'page-cs')">
+      <div class="icon">💬</div><div class="label">客服中心</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：品牌简介 ===== -->
+<div class="popup-overlay" id="popup-brand">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+      <div class="brand-logo" id="popup-brand-logo" style="width:64px;height:64px;background:var(--green-light);font-size:32px;pointer-events:none;"></div>
+      <div>
+        <div class="popup-title" id="popup-brand-name" style="margin-bottom:3px;"></div>
+        <span class="badge badge-green">植物花艺</span>
+      </div>
+    </div>
+    <div id="popup-brand-desc" style="font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:18px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closePopup('popup-brand')">👀 查看作品集</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="closePopup('popup-brand');showToast('已为您发起联系 📩')">💬 联系摊主</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：摊位信息 ===== -->
+<div class="popup-overlay" id="popup-booth">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div style="font-size:40px;" id="popup-booth-icon"></div>
+      <div>
+        <div style="font-size:16px;font-weight:700;" id="popup-booth-name"></div>
+        <div style="font-size:12px;color:var(--text2);">摊位编号 <span id="popup-booth-id" style="font-weight:700;color:var(--green);"></span></div>
+      </div>
+    </div>
+    <div id="popup-booth-products" style="font-size:13px;color:var(--text2);line-height:1.9;margin-bottom:16px;padding:12px;background:var(--bg);border-radius:12px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="addToRoute();closePopup('popup-booth')">➕ 加入路线</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="closePopup('popup-booth');showToast('💬 联系摊主功能即将上线')">💬 联系摊主</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：礼品码 ===== -->
+<div class="popup-overlay" id="popup-gift">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <div class="gift-card">
+      <div style="font-size:36px;">🎁</div>
+      <div style="font-size:18px;font-weight:800;margin-top:8px;">恭喜！你获得神秘礼物</div>
+      <div style="font-size:13px;margin-top:6px;opacity:.85;">凭以下编号前往服务台领取</div>
+      <div class="gift-code" id="gift-code">HJL-2378</div>
+      <div style="font-size:12px;opacity:.75;">限今日有效 · 仅限本人领取</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closePopup('popup-gift')" style="margin-top:16px;">🎊 好的，去领礼物！</button>
+  </div>
+</div>
+
+<!-- ===== 弹窗：确认报名 ===== -->
+<div class="popup-overlay" id="popup-confirm">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <div class="popup-title">确认参加市集？</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:20px;">
+      📍 植物花艺节<br>
+      📅 6月7-8日 · 杭州西湖边<br>
+      💰 摊位费 ¥180/天<br><br>
+      点击确认后，将跳转至资料完善页面。
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closePopup('popup-confirm')">再想想</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="closePopup('popup-confirm');goto('page-signup-form')">确认参加 🌟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 核心导航 =====
+let currentPage = 'page-home';
+function goto(id) {
+  if (id === currentPage) return;
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    target.scrollTop = 0;
+    currentPage = id;
+    // 控制浮动打卡按钮
+    const floatBtn = document.getElementById('float-checkin');
+    if (floatBtn) floatBtn.style.display = (id === 'page-map') ? 'block' : 'none';
+  }
+}
+
+// ===== 加载动画 =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    if (loader) loader.style.opacity = '0';
+    setTimeout(() => loader && (loader.style.display = 'none'), 400);
+  }, 1200);
+});
+document.getElementById('loader').style.transition = 'opacity .4s';
+
+// ===== Toast =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== 底部导航切换 =====
+function switchTab(el, pageId) {
+  const nav = el.closest('.bottom-nav');
+  nav.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  goto(pageId);
+}
+
+// ===== 筛选分类 =====
+function setFilter(el) {
+  document.querySelectorAll('#filter-row .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ===== 弹窗 =====
+function showBrandPopup(name, icon, desc) {
+  document.getElementById('popup-brand-name').textContent = name;
+  document.getElementById('popup-brand-logo').textContent = icon;
+  document.getElementById('popup-brand-desc').innerHTML = desc;
+  document.getElementById('popup-brand').classList.add('show');
+}
+function showBoothInfo(id, name, icon, products) {
+  document.getElementById('popup-booth-id').textContent = id;
+  document.getElementById('popup-booth-name').textContent = name;
+  document.getElementById('popup-booth-icon').textContent = icon;
+  document.getElementById('popup-booth-products').innerHTML = '🛍️ 主打产品：<br>' + products;
+  window._currentBoothId = id;
+  window._currentBoothName = name;
+  document.getElementById('popup-booth').classList.add('show');
+}
+function closePopup(id) {
+  document.getElementById(id).classList.remove('show');
+}
+document.querySelectorAll('.popup-overlay').forEach(p => {
+  p.addEventListener('click', e => { if (e.target === p) p.classList.remove('show'); });
+});
+
+// ===== AI分析流程 =====
+const aiSteps = [
+  { icon: '🔍', text: '扫描品牌关键词…' },
+  { icon: '🌿', text: '识别品类：植物花艺、手帐文具…' },
+  { icon: '🎪', text: '匹配推荐市集数据库…' },
+  { icon: '✨', text: '生成个性化推荐报告！' },
+];
+function startAIAnalysis() {
+  const formContent = document.getElementById('brand-form-content');
+  const aiPanel = document.getElementById('ai-analyzing');
+  const stepsEl = document.getElementById('ai-steps');
+  aiPanel.classList.add('show');
+  stepsEl.innerHTML = '';
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < aiSteps.length) {
+      const s = aiSteps[i];
+      const div = document.createElement('div');
+      div.className = 'ai-step';
+      div.innerHTML = `<span class="step-icon">${s.icon}</span><span>${s.text}</span>`;
+      stepsEl.appendChild(div);
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(() => {
+        goto('page-market-recommend');
+        aiPanel.classList.remove('show');
+        stepsEl.innerHTML = '';
+      }, 800);
+    }
+  }, 700);
+}
+
+// ===== 报名产品表格 =====
+function addProductRow() {
+  const tbody = document.getElementById('product-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input placeholder="产品名"></td>
+    <td><input placeholder="理念"></td>
+    <td><input placeholder="¥"></td>
+    <td><button class="del-btn" onclick="delRow(this)">×</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+function delRow(btn) {
+  btn.closest('tr').remove();
+}
+
+// ===== 提交报名 =====
+function submitSignup() {
+  showToast('🎯 提交成功！等待主办方审核...');
+  setTimeout(() => goto('page-signup-record'), 1000);
+}
+
+// ===== 模拟上传 =====
+function simulateUpload() {
+  const preview = document.getElementById('upload-preview');
+  const div = document.createElement('div');
+  div.className = 'photo-thumb';
+  div.style.background = 'linear-gradient(135deg,#D6EEF8,#8FC7E8)';
+  div.textContent = ['🌷','🌸','🌺','🌻','🌿'][Math.floor(Math.random()*5)];
+  preview.appendChild(div);
+  showToast('✅ 已选择图片');
+}
+
+// ===== 地图路线 =====
+let selectedBooths = [];
+function switchRoute(type) {
+  document.getElementById('tab-custom').classList.toggle('active', type === 'custom');
+  document.getElementById('tab-auto').classList.toggle('active', type === 'auto');
+  document.getElementById('panel-custom').style.display = type === 'custom' ? 'block' : 'none';
+  document.getElementById('panel-auto').style.display = type === 'auto' ? 'block' : 'none';
+}
+function addToRoute() {
+  const id = window._currentBoothId;
+  const name = window._currentBoothName;
+  if (!id) return;
+  if (!selectedBooths.find(b => b.id === id)) {
+    selectedBooths.push({ id, name });
+    renderSelectedBooths();
+    // 高亮摊位
+    const booth = document.getElementById('booth-' + id);
+    if (booth) booth.classList.add('selected');
+    showToast('✅ 已加入路线：' + name);
+  } else {
+    showToast('该摊位已在路线中');
+  }
+}
+function renderSelectedBooths() {
+  const el = document.getElementById('selected-booths');
+  if (selectedBooths.length === 0) {
+    el.innerHTML = '<span style="font-size:13px;color:var(--text2);">尚未选择任何摊位</span>';
+    return;
+  }
+  el.innerHTML = selectedBooths.map((b, i) =>
+    `<span class="badge badge-green" style="cursor:pointer;" onclick="removeBoothFromRoute('${b.id}')">
+      ${i+1}. ${b.name} ×
+    </span>`
+  ).join('');
+}
+function removeBoothFromRoute(id) {
+  selectedBooths = selectedBooths.filter(b => b.id !== id);
+  const booth = document.getElementById('booth-' + id);
+  if (booth) booth.classList.remove('selected');
+  renderSelectedBooths();
+  document.getElementById('route-line').setAttribute('display','none');
+  document.getElementById('route-markers').innerHTML = '';
+}
+
+// 预设摊位坐标中心
+const boothCenters = {
+  A1:{x:45,y:60}, A2:{x:103,y:60}, A3:{x:45,y:110}, A4:{x:103,y:110},
+  A5:{x:45,y:160}, A6:{x:103,y:160},
+  B1:{x:245,y:60}, B2:{x:303,y:60}, B3:{x:361,y:60},
+  B4:{x:245,y:110}, B5:{x:303,y:110}, B6:{x:361,y:110},
+  B7:{x:245,y:160}, B8:{x:303,y:160}, B9:{x:361,y:160},
+};
+
+function generateRoute() {
+  if (selectedBooths.length < 2) {
+    showToast('请至少选择 2 个摊位');
+    return;
+  }
+  const points = selectedBooths.map(b => boothCenters[b.id]).filter(Boolean);
+  const polyline = document.getElementById('route-line');
+  polyline.setAttribute('points', points.map(p => p.x+','+p.y).join(' '));
+  polyline.setAttribute('display','');
+  // 序号标记
+  const markersEl = document.getElementById('route-markers');
+  markersEl.innerHTML = '';
+  points.forEach((p, i) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+    circle.setAttribute('r','10'); circle.setAttribute('fill','#F9A8C0');
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', p.x); text.setAttribute('y', p.y+4);
+    text.setAttribute('text-anchor','middle'); text.setAttribute('font-size','10');
+    text.setAttribute('fill','white'); text.setAttribute('font-weight','bold');
+    text.textContent = i+1;
+    markersEl.appendChild(circle);
+    markersEl.appendChild(text);
+  });
+  showToast('🗺️ 路线已生成！共 ' + points.length + ' 个摊位');
+  document.getElementById('float-checkin').style.display = 'block';
+}
+
+function toggleStyle(el) { el.classList.toggle('active'); }
+
+function autoRecommend() {
+  const minP = parseInt(document.getElementById('price-min').value) || 0;
+  const maxP = parseInt(document.getElementById('price-max').value) || 999;
+  const recommends = [
+    { id:'B4', name:'花艺工坊', icon:'🌼', price:128, reason:'符合艺术感风格，价格合适' },
+    { id:'A1', name:'花间小铺', icon:'🌹', price:88, reason:'清新自然，多肉植物系' },
+    { id:'B5', name:'叶脉书坊', icon:'📖', price:28, reason:'精致小物，价格亲民' },
+    { id:'B8', name:'七彩印象', icon:'🎨', price:68, reason:'手绘艺术风，强烈推荐' },
+    { id:'A6', name:'薰衣草庄园', icon:'💜', price:98, reason:'香氛体验，独特感十足' },
+  ].filter(r => r.price >= minP && r.price <= maxP);
+
+  const resultEl = document.getElementById('auto-result');
+  const listEl = document.getElementById('auto-route-list');
+  if (recommends.length === 0) {
+    showToast('😅 没有符合条件的摊位，试试放宽预算？');
+    return;
+  }
+  listEl.innerHTML = recommends.map((r, i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5;">
+      <div style="width:28px;height:28px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;">${i+1}</div>
+      <div style="font-size:20px;">${r.icon}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:14px;">${r.name}</div>
+        <div style="font-size:11px;color:var(--text2);">${r.reason}</div>
+      </div>
+      <div style="font-size:12px;color:var(--green);font-weight:700;">¥${r.price}</div>
+    </div>
+  `).join('');
+  resultEl.style.display = 'block';
+  // 自动绘制路线
+  selectedBooths = recommends.map(r => ({ id: r.id, name: r.name }));
+  generateRoute();
+}
+
+// ===== 打卡 =====
+let checkedCount = 2;
+function uploadProof(taskId) {
+  const btn = document.querySelector(`#task-${taskId} .checkin-status`);
+  if (btn && btn.classList.contains('todo')) {
+    btn.textContent = '✅ 已完成';
+    btn.classList.remove('todo');
+    btn.classList.add('done');
+    checkedCount++;
+    const countEl = document.getElementById('checkin-count');
+    const progressEl = document.getElementById('checkin-progress');
+    if (countEl) countEl.textContent = checkedCount + ' / 4';
+    if (progressEl) progressEl.style.width = (checkedCount/4*100) + '%';
+    showToast('🎉 打卡成功！');
+    if (checkedCount >= 4) {
+      document.getElementById('claim-btn').style.display = 'block';
+      showToast('🎊 全部完成！可以领取神秘礼物了！');
+    }
+  }
+}
+
+function claimGift() {
+  const code = 'HJL-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('gift-code').textContent = code;
+  document.getElementById('popup-gift').classList.add('show');
+}
+
+// ===== 客服聊天 =====
+const csReplies = [
+  '感谢您的提问！请稍等，我来为您解答 🌸',
+  '市集开放时间为每天 10:00 - 18:00，欢迎来玩！',
+  '打卡任务完成后，请到服务台凭礼品码领取礼物 🎁',
+  '如需联系具体摊主，可在地图页面点击摊位图标 🗺️',
+  '更多问题请拨打热线：400-888-XXXX，感谢您的耐心！',
+];
+let csReplyIdx = 0;
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const messages = document.getElementById('chat-messages');
+  const userBubble = document.createElement('div');
+  userBubble.className = 'chat-bubble from-user';
+  userBubble.textContent = msg;
+  messages.appendChild(userBubble);
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+  setTimeout(() => {
+    const reply = csReplies[csReplyIdx % csReplies.length];
+    csReplyIdx++;
+    const csBubble = document.createElement('div');
+    csBubble.className = 'chat-bubble from-cs';
+    csBubble.textContent = reply;
+    messages.appendChild(csBubble);
+    messages.scrollTop = messages.scrollHeight;
+  }, 600);
+}
+</script>
+</body>
+</html>
